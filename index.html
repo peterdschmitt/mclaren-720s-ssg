@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>McLaren 720S SSG â Seamless Shift Gearbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Archivo:wght@400;500;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 16px; }
+body {
+  background: #0a0a0a;
+  color: #f0ede8;
+  font-family: 'Archivo', sans-serif;
+  overflow-x: hidden;
+}
+:root {
+  --bg: #0a0a0a;
+  --text: #f0ede8;
+  --text-dim: rgba(240,237,232,0.5);
+  --accent: #ff6a00;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Archivo', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+/* LOADER */
+#loader {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+#loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.loader-brand {
+  font-family: var(--font-display);
+  font-size: 1.4rem; font-weight: 700;
+  letter-spacing: 0.25em; color: var(--text);
+  margin-bottom: 40px;
+}
+.loader-track {
+  width: 220px; height: 2px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 2px; overflow: hidden;
+}
+#loader-bar {
+  height: 100%; width: 0%;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+#loader-percent {
+  font-family: var(--font-mono);
+  font-size: 0.75rem; color: rgba(255,255,255,0.3);
+  margin-top: 16px; letter-spacing: 0.1em;
+}
+
+/* HEADER */
+.site-header {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 100; padding: 24px 40px;
+  mix-blend-mode: difference;
+}
+.site-header nav { display: flex; justify-content: space-between; align-items: center; }
+.nav-logo {
+  font-family: var(--font-display);
+  font-size: 0.95rem; font-weight: 700;
+  letter-spacing: 0.3em; color: #fff;
+}
+.nav-links { display: flex; gap: 32px; }
+.nav-links a {
+  font-family: var(--font-display);
+  font-size: 0.72rem; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: rgba(255,255,255,0.5); text-decoration: none;
+  transition: color 0.3s;
+}
+.nav-links a:hover { color: #fff; }
+
+/* HERO */
+#hero {
+  position: relative; height: 100vh; width: 100%;
+  overflow: hidden; display: flex;
+  align-items: flex-end; padding: 0 5vw 8vh;
+}
+.hero-img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+}
+#hero-assembled { filter: brightness(0.7); z-index: 0; }
+#hero-exploded { filter: brightness(0.7); z-index: 1; opacity: 0; }
+#hero-gradient {
+  position: absolute; inset: 0; z-index: 2;
+  background: linear-gradient(to top,
+    rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.4) 35%,
+    rgba(10,10,10,0.1) 60%, rgba(10,10,10,0.3) 100%);
+}
+.hero-content { position: relative; z-index: 3; max-width: 700px; }
+.hero-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--accent);
+  margin-bottom: 20px; display: block;
+}
+.hero-heading {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 8vw, 7rem);
+  font-weight: 700; line-height: 0.95;
+  letter-spacing: -0.04em; color: #fff;
+  margin-bottom: 20px;
+}
+.hero-sub {
+  font-family: var(--font-body);
+  font-size: clamp(0.9rem, 1.2vw, 1.1rem);
+  color: var(--text-dim); line-height: 1.6; max-width: 440px;
+}
+.scroll-cue {
+  position: absolute; bottom: 32px; left: 50%;
+  transform: translateX(-50%); z-index: 3;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem; letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.25);
+  animation: pulse 2s ease-in-out infinite;
+}
+.scroll-line {
+  width: 1px; height: 40px;
+  background: linear-gradient(to bottom, var(--accent), transparent);
+}
+@keyframes pulse { 0%,100%{opacity:.4} 50%{opacity:1} }
+
+/* TRANSITION SECTION â scroll-driven crossfade between images */
+#transition-section {
+  position: relative;
+  height: 400vh;
+}
+.transition-sticky {
+  position: sticky; top: 0;
+  height: 100vh; width: 100%;
+  overflow: hidden;
+}
+.transition-img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  will-change: transform, opacity, filter;
+}
+#trans-assembled { z-index: 1; }
+#trans-exploded { z-index: 2; opacity: 0; }
+#transition-vignette {
+  position: absolute; inset: 0; z-index: 3;
+  background: radial-gradient(ellipse at center,
+    transparent 40%, rgba(10,10,10,0.7) 100%);
+  pointer-events: none;
+}
+
+/* Text panels over transition */
+.trans-panel {
+  position: absolute; z-index: 10;
+  pointer-events: none; opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.trans-panel.visible { opacity: 1; pointer-events: auto; }
+.trans-panel.left { left: 5vw; top: 50%; transform: translateY(-50%); }
+.trans-panel.right { right: 5vw; top: 50%; transform: translateY(-50%); }
+.trans-panel.center { left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; }
+.panel-inner {
+  max-width: 380px;
+  background: rgba(10,10,10,0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 12px;
+  padding: 36px 32px;
+}
+.panel-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--accent);
+  margin-bottom: 14px; display: block;
+}
+.panel-heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3.5vw, 3rem);
+  font-weight: 700; line-height: 1.08;
+  letter-spacing: -0.03em; color: #fff;
+  margin-bottom: 16px;
+}
+.panel-body {
+  font-family: var(--font-body);
+  font-size: 0.92rem; line-height: 1.7;
+  color: rgba(240,237,232,0.6);
+}
+
+/* Big center text */
+.big-text {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 7vw, 6rem);
+  font-weight: 700; line-height: 1;
+  letter-spacing: -0.04em; color: #fff;
+}
+.big-text .accent { color: var(--accent); }
+
+/* MARQUEE */
+.marquee-wrap {
+  position: absolute; top: 50%; left: 0;
+  transform: translateY(-50%);
+  z-index: 4; pointer-events: none;
+  opacity: 0; width: 100%;
+}
+.marquee-text {
+  font-family: var(--font-display);
+  font-size: 13vw; font-weight: 700;
+  white-space: nowrap;
+  color: rgba(255,255,255,0.04);
+  letter-spacing: -0.02em;
+}
+
+/* STATS */
+#stats-section {
+  position: relative; background: var(--bg);
+  padding: 120px 8vw; text-align: center; z-index: 5;
+}
+.stats-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--accent);
+  margin-bottom: 48px; display: block;
+}
+.stats-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 48px; max-width: 960px; margin: 0 auto;
+}
+.stat { display: flex; flex-direction: column; align-items: center; }
+.stat-number {
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 5.5vw, 5rem);
+  font-weight: 700; color: #fff; line-height: 1;
+}
+.stat-suffix {
+  font-family: var(--font-mono);
+  font-size: 0.8rem; color: var(--accent);
+  letter-spacing: 0.1em; margin-top: 6px;
+}
+.stat-label {
+  font-family: var(--font-body);
+  font-size: 0.78rem; color: rgba(255,255,255,0.35);
+  margin-top: 10px;
+}
+
+/* EXPLODED FULL */
+#exploded-full {
+  position: relative; min-height: 100vh;
+  display: flex; align-items: center;
+  overflow: hidden; background: var(--bg);
+}
+#exploded-full-img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; filter: brightness(0.55);
+  opacity: 0; transform: scale(1.05);
+  transition: opacity 1.2s ease, transform 2s ease;
+}
+#exploded-full-img.revealed { opacity: 1; transform: scale(1); }
+#exploded-full-overlay {
+  position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(to right,
+    rgba(10,10,10,0.88) 0%, rgba(10,10,10,0.45) 45%, rgba(10,10,10,0.15) 100%);
+}
+.exploded-content {
+  position: relative; z-index: 2;
+  padding: 80px 5vw; max-width: 520px;
+}
+.exploded-content .panel-heading {
+  font-size: clamp(2.2rem, 5vw, 4.5rem);
+  margin-bottom: 20px;
+}
+
+/* CTA */
+#cta-section {
+  position: relative; padding: 140px 5vw;
+  background: var(--bg); text-align: center;
+}
+.cta-heading {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 700; line-height: 1.05;
+  letter-spacing: -0.03em; color: #fff;
+  margin-bottom: 20px;
+}
+.cta-sub {
+  font-family: var(--font-body);
+  font-size: 1rem; color: var(--text-dim);
+  margin-bottom: 36px;
+}
+.cta-button {
+  display: inline-block; padding: 18px 48px;
+  font-family: var(--font-display);
+  font-size: 0.85rem; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--bg); background: var(--accent);
+  text-decoration: none; border: none; cursor: pointer;
+  transition: background 0.3s, transform 0.2s;
+}
+.cta-button:hover { background: #ff8533; transform: translateY(-3px); }
+
+/* MOBILE */
+@media (max-width: 768px) {
+  #transition-section { height: 300vh; }
+  .trans-panel.left, .trans-panel.right {
+    left: 5vw; right: 5vw; transform: translateY(-50%);
+  }
+  .panel-inner { max-width: 90vw; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 32px; }
+  .nav-links { display: none; }
+  .exploded-content { max-width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-brand">McLAREN 720S</div>
+  <div class="loader-track"><div id="loader-bar"></div></div>
+  <div id="loader-percent">0%</div>
+</div>
+
+<header class="site-header">
+  <nav>
+    <div class="nav-logo">McLAREN</div>
+    <div class="nav-links">
+      <a href="#">720S</a>
+      <a href="#">Engineering</a>
+      <a href="#">Configure</a>
+    </div>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section id="hero">
+  <img class="hero-img" id="hero-assembled" src="https://v3b.fal.media/files/b/0a953c90/_4trpM87MNW1pu6IUkN5__W1oUAtfg.png" alt="McLaren 720S Gearbox â Assembled">
+  <div id="hero-gradient"></div>
+  <div class="hero-content">
+    <span class="hero-label">001 / Seamless Shift Gearbox</span>
+    <h1 class="hero-heading">Engineered<br>Without<br>Compromise</h1>
+    <p class="hero-sub">The McLaren 720S 7-Speed Dual-Clutch SSG â where racing technology meets the open road.</p>
+  </div>
+  <div class="scroll-cue">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- SCROLL-DRIVEN TRANSITION: assembled â exploded -->
+<section id="transition-section">
+  <div class="transition-sticky">
+    <img class="transition-img" id="trans-assembled" src="https://v3b.fal.media/files/b/0a953c90/_4trpM87MNW1pu6IUkN5__W1oUAtfg.png" alt="">
+    <img class="transition-img" id="trans-exploded" src="https://v3b.fal.media/files/b/0a953c97/j4gW3okoJlGmNy7aqex_z_FyiwQRKh.png" alt="">
+    <div id="transition-vignette"></div>
+
+    <!-- Marquee -->
+    <div class="marquee-wrap" id="marquee">
+      <div class="marquee-text">SEAMLESS SHIFT &bull; 7-SPEED &bull; DUAL-CLUTCH &bull; SEAMLESS SHIFT &bull; 7-SPEED &bull; DUAL-CLUTCH &bull;</div>
+    </div>
+
+    <!-- Panel 1 -->
+    <div class="trans-panel left" id="panel-1">
+      <div class="panel-inner">
+        <span class="panel-label">002 / Technology</span>
+        <h2 class="panel-heading">Seamless Shift</h2>
+        <p class="panel-body">The SSG pre-selects the next gear on the alternate clutch before the current shift completes. Zero torque interruption. Power flows continuously through every ratio change.</p>
+      </div>
+    </div>
+
+    <!-- Panel 2: big center text -->
+    <div class="trans-panel center" id="panel-2">
+      <div class="big-text">EVERY GEAR.<br><span class="accent">EVERY MICRON.</span></div>
+    </div>
+
+    <!-- Panel 3 -->
+    <div class="trans-panel right" id="panel-3">
+      <div class="panel-inner">
+        <span class="panel-label">003 / Engineering</span>
+        <h2 class="panel-heading">Precision Machined</h2>
+        <p class="panel-body">Aerospace-grade steel, heat-treated for hardness, honed to micron-level tolerances. The cast aluminum housing minimizes mass â critical at 1,283 kg dry weight.</p>
+      </div>
+    </div>
+
+    <!-- Panel 4 -->
+    <div class="trans-panel left" id="panel-4">
+      <div class="panel-inner">
+        <span class="panel-label">004 / Performance</span>
+        <h2 class="panel-heading">Track Born</h2>
+        <p class="panel-body">Three shift modes. In Track mode, upshifts complete in under 150 milliseconds. The mechatronic unit anticipates the driver's next move before they make it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats-section">
+  <span class="stats-label">By the Numbers</span>
+  <div class="stats-grid">
+    <div class="stat">
+      <span class="stat-number" data-value="7" data-decimals="0">0</span>
+      <span class="stat-suffix">speeds</span>
+      <span class="stat-label">Forward ratios</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number" data-value="710" data-decimals="0">0</span>
+      <span class="stat-suffix">PS</span>
+      <span class="stat-label">Power handled</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number" data-value="2.9" data-decimals="1">0</span>
+      <span class="stat-suffix">sec</span>
+      <span class="stat-label">0â100 km/h</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number" data-value="341" data-decimals="0">0</span>
+      <span class="stat-suffix">km/h</span>
+      <span class="stat-label">Top speed</span>
+    </div>
+  </div>
+</section>
+
+<!-- EXPLODED FULL REVEAL -->
+<section id="exploded-full">
+  <img id="exploded-full-img" src="https://v3b.fal.media/files/b/0a953c97/j4gW3okoJlGmNy7aqex_z_FyiwQRKh.png" alt="McLaren 720S Gearbox â Exploded View">
+  <div id="exploded-full-overlay"></div>
+  <div class="exploded-content">
+    <span class="panel-label">005 / Deconstructed</span>
+    <h2 class="panel-heading">Every Part<br>Has Purpose</h2>
+    <p class="panel-body">From the F1 GTR to the P1, McLaren builds road cars with the lessons of motorsport. The 720S SSG carries that lineage â a gearbox designed to amplify the connection between driver and machine.</p>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta-section">
+  <h2 class="cta-heading">Configure Yours</h2>
+  <p class="cta-sub">Every McLaren 720S is built to order. Choose your specification.</p>
+  <a href="#" class="cta-button">Build Your 720S</a>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  gsap.registerPlugin(ScrollTrigger);
+
+  // --- LOADER ---
+  const loader = document.getElementById("loader");
+  const loaderBar = document.getElementById("loader-bar");
+  const loaderPercent = document.getElementById("loader-percent");
+
+  const imagesToLoad = [
+    "https://v3b.fal.media/files/b/0a953c90/_4trpM87MNW1pu6IUkN5__W1oUAtfg.png",
+    "https://v3b.fal.media/files/b/0a953c97/j4gW3okoJlGmNy7aqex_z_FyiwQRKh.png"
+  ];
+  let loaded = 0;
+  function onImgLoad(){
+    loaded++;
+    const pct = Math.round((loaded / imagesToLoad.length) * 100);
+    loaderBar.style.width = pct + "%";
+    loaderPercent.textContent = pct + "%";
+    if(loaded >= imagesToLoad.length) {
+      setTimeout(() => {
+        loader.classList.add("hidden");
+        animateHero();
+      }, 400);
+    }
+  }
+  imagesToLoad.forEach(src => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = onImgLoad;
+    img.onerror = onImgLoad;
+    img.src = src;
+  });
+
+  // --- HERO ANIMATIONS ---
+  function animateHero(){
+    gsap.from(".hero-label", {y:20, opacity:0, duration:0.9, delay:0.2, ease:"power3.out"});
+    gsap.from(".hero-heading", {y:40, opacity:0, duration:1.0, delay:0.4, ease:"power3.out"});
+    gsap.from(".hero-sub", {y:20, opacity:0, duration:0.9, delay:0.6, ease:"power3.out"});
+
+    // Hero parallax
+    ScrollTrigger.create({
+      trigger:"#hero", start:"top top", end:"bottom top", scrub:true,
+      onUpdate: s => {
+        document.getElementById("hero-assembled").style.transform =
+          `scale(${1 + s.progress*0.15}) translateY(${s.progress*-80}px)`;
+      }
+    });
+
+    setupTransition();
+    setupStats();
+    setupExploded();
+  }
+
+  // --- TRANSITION SECTION ---
+  function setupTransition(){
+    const section = document.getElementById("transition-section");
+    const assembled = document.getElementById("trans-assembled");
+    const exploded = document.getElementById("trans-exploded");
+    const marquee = document.getElementById("marquee");
+
+    const panels = [
+      { el: document.getElementById("panel-1"), enter: 0.02, leave: 0.22 },
+      { el: document.getElementById("panel-2"), enter: 0.25, leave: 0.45 },
+      { el: document.getElementById("panel-3"), enter: 0.50, leave: 0.70 },
+      { el: document.getElementById("panel-4"), enter: 0.75, leave: 0.95 },
+    ];
+
+    ScrollTrigger.create({
+      trigger: section,
+      start: "top top",
+      end: "bottom bottom",
+      scrub: true,
+      onUpdate: self => {
+        const p = self.progress;
+
+        // --- IMAGE CROSSFADE ---
+        // 0-0.3: assembled visible, starts zooming
+        // 0.3-0.6: crossfade from assembled to exploded
+        // 0.6-1: exploded visible, continues zooming
+        const fadeStart = 0.25, fadeEnd = 0.55;
+        let crossfade = 0;
+        if(p < fadeStart) crossfade = 0;
+        else if(p > fadeEnd) crossfade = 1;
+        else crossfade = (p - fadeStart) / (fadeEnd - fadeStart);
+
+        // Smooth easing
+        crossfade = crossfade * crossfade * (3 - 2 * crossfade);
+
+        exploded.style.opacity = crossfade;
+
+        // Assembled: zoom in + slight rotate
+        const aScale = 1 + p * 0.35;
+        const aRotate = p * 2;
+        const aBrightness = 0.8 - crossfade * 0.3;
+        assembled.style.transform = `scale(${aScale}) rotate(${aRotate}deg)`;
+        assembled.style.filter = `brightness(${aBrightness})`;
+
+        // Exploded: zoom from bigger to normal + counter-rotate
+        const eScale = 1.4 - crossfade * 0.35;
+        const eRotate = (1 - crossfade) * -3;
+        const eBrightness = 0.5 + crossfade * 0.3;
+        exploded.style.transform = `scale(${eScale}) rotate(${eRotate}deg)`;
+        exploded.style.filter = `brightness(${eBrightness})`;
+
+        // --- PANELS ---
+        panels.forEach(panel => {
+          const visible = p >= panel.enter && p <= panel.leave;
+          if(visible && !panel.el.classList.contains("visible")){
+            panel.el.classList.add("visible");
+            const inner = panel.el.querySelector(".panel-inner") || panel.el.querySelector(".big-text");
+            if(inner) gsap.fromTo(inner, {y:30, opacity:0}, {y:0, opacity:1, duration:0.6, ease:"power3.out"});
+          } else if(!visible) {
+            panel.el.classList.remove("visible");
+          }
+        });
+
+        // Marquee
+        marquee.style.opacity = (p > 0.15 && p < 0.85) ? "1" : "0";
+      }
+    });
+
+    // Marquee horizontal drift
+    gsap.to(".marquee-text", {
+      xPercent: -30, ease: "none",
+      scrollTrigger: { trigger: section, start:"top top", end:"bottom bottom", scrub:true }
+    });
+  }
+
+  // --- STATS ---
+  function setupStats(){
+    let animated = false;
+    ScrollTrigger.create({
+      trigger: "#stats-section",
+      start: "top 80%",
+      onEnter: () => {
+        if(animated) return;
+        animated = true;
+        document.querySelectorAll(".stat-number").forEach(el => {
+          const target = parseFloat(el.dataset.value);
+          const dec = parseInt(el.dataset.decimals || "0");
+          const obj = {val: 0};
+          gsap.to(obj, {
+            val: target, duration: 2.2, ease: "power1.out",
+            onUpdate: () => {
+              el.textContent = dec > 0 ? obj.val.toFixed(dec) : Math.round(obj.val);
+            }
+          });
+        });
+        gsap.from(".stat", {y:50, opacity:0, stagger:0.15, duration:0.9, ease:"power3.out"});
+      }
+    });
+  }
+
+  // --- EXPLODED REVEAL ---
+  function setupExploded(){
+    ScrollTrigger.create({
+      trigger: "#exploded-full",
+      start: "top 60%",
+      onEnter: () => {
+        document.getElementById("exploded-full-img").classList.add("revealed");
+        gsap.from(".exploded-content .panel-label", {y:30, opacity:0, duration:0.8, delay:0.2, ease:"power3.out"});
+        gsap.from(".exploded-content .panel-heading", {y:40, opacity:0, duration:0.9, delay:0.4, ease:"power3.out"});
+        gsap.from(".exploded-content .panel-body", {y:30, opacity:0, duration:0.8, delay:0.6, ease:"power3.out"});
+      }
+    });
+  }
+
+})();
+</script>
+</body>
+</html>
